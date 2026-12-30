@@ -47,6 +47,8 @@ A simple React + Vite website with a Google Apps Script backend and Google Sheet
    npm install
    ```
 
+   In Windows PowerShell, use `npm.cmd install` if PowerShell blocks the `npm` script.
+
 5. Create a file named `.env` in the project root.
 6. Copy the contents of `.env.example` into `.env`.
 7. Replace the URL with your deployed Apps Script Web App URL:
@@ -63,7 +65,21 @@ A simple React + Vite website with a Google Apps Script backend and Google Sheet
    npm run dev
    ```
 
+   In Windows PowerShell, use `npm.cmd run dev` if PowerShell blocks the `npm` script.
+
 10. Open the local URL shown in the terminal, usually `http://localhost:5173`.
+
+## Publish with GitHub Pages
+
+The repository includes a GitHub Actions workflow that builds and deploys the site to GitHub Pages when changes are pushed to `main`.
+
+1. In the GitHub repository, open **Settings → Secrets and variables → Actions**.
+2. Under **Variables**, add `VITE_API_URL` with the deployed Apps Script Web App URL ending in `/exec`.
+3. Under **Secrets**, add `VITE_API_TOKEN` with the same value as the Apps Script `ADMIN_TOKEN`.
+4. Open **Settings → Pages** and select **GitHub Actions** as the build and deployment source if it is not already selected.
+5. In **Actions**, select **Deploy to GitHub Pages** and choose **Run workflow**. The workflow also runs on future pushes to `main`. If configuration is missing, it safely skips deployment and shows a notice instead of publishing a broken site. The published URL appears in the deployment job.
+
+**Public access warning:** GitHub Actions secrets protect values while the workflow runs, but Vite embeds `VITE_*` values into the site files. Anyone who can access the published site can retrieve this API token and use it to access or change the connected spreadsheet. Use this setup only if you accept that exposure; do not connect sensitive business data.
 
 ## Part C – Test in this order
 
