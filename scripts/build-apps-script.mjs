@@ -21,9 +21,13 @@ const [javascript, css] = await Promise.all([
   readAsset(styleMatch[1])
 ])
 
+const inlineScript = `<script>${javascript.replace(/<\/script/gi, '<\\/script')}</script>`
+
 html = html
-  .replace(scriptMatch[0], `<script>${javascript.replace(/<\/script/gi, '<\\/script')}</script>`)
-  .replace(styleMatch[0], `<style>${css}</style>`)
+  .replace(scriptMatch[0], () => '')
+  .replace(styleMatch[0], () => `<style>${css}</style>`)
+  .replace('</body>', () => `${inlineScript}</body>`)
+  .replace(/^[\t ]+$/gm, '')
 
 await writeFile(path.resolve('apps-script', 'Index.html'), html)
 console.log('Created apps-script/Index.html without embedding local API credentials.')
