@@ -1,7 +1,7 @@
 /**
  * Shri Sai Cashew Products - Google Apps Script backend
  * Paste this file into the Apps Script project attached to your spreadsheet.
- * IMPORTANT: Set ADMIN_TOKEN in Script Properties before deployment.
+ * Set ADMIN_TOKEN in Script Properties only if using the local development API.
  */
 const SPREADSHEET_ID = '1oQDuhGnJtATn_2Hv0fs9Mbd6ycJ16X0fzu7Qndq7lHc';
 const PRODUCTS = ['Polish kaju','Saal vale kaju','Khara kaju','Roasted salted','Pudina mirchi','Periperi kaju','Masala kaju','Mix flavour','Kaju modak','Tukada kaju','Pakali kaju','Garam masala kaju'];
@@ -16,7 +16,7 @@ const HEADERS = {
   Monthly_Reports:['Month','Revenue','Quantity KG'],
   Settings:['Key','Value']
 };
-function doGet(){ return json_({success:true,message:'Shri Sai Cashew API is running',data:{service:'Shri Sai Cashew Products'}}); }
+function doGet(){ return HtmlService.createHtmlOutputFromFile('Index').setTitle('Shri Sai Cashew Inventory'); }
 function doPost(e) {
   try {
     const body = JSON.parse((e.postData && e.postData.contents) || '{}');
@@ -25,6 +25,9 @@ function doPost(e) {
     const result = route_(body);
     return json_({success:true,message:'OK',data:result});
   } catch(err) { return json_({success:false,message:err.message || String(err)}); }
+}
+function callApi(action,payload) {
+  return JSON.parse(JSON.stringify(route_(Object.assign({},payload||{},{action}))));
 }
 function route_(b) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);

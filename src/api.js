@@ -1,11 +1,28 @@
 const API_URL = import.meta.env.VITE_API_URL
 const API_TOKEN = import.meta.env.VITE_API_TOKEN
 
+function hasAppsScriptRuntime() {
+  return typeof google !== 'undefined' && Boolean(google.script && google.script.run)
+}
+
+export function isApiConfigured() {
+  return hasAppsScriptRuntime() || Boolean(API_URL && !API_URL.includes('YOUR_DEPLOYMENT_ID'))
+}
+
 export async function api(action, payload = {}) {
-  if (!API_URL || API_URL.includes('YOUR_DEPLOYMENT_ID')) {
-    throw new Error('Google Apps Script API URL is not configured. Add it to the .env file.')
+  if (hasAppsScriptRuntime()) {
+    return new Promise((resolve, reject) => {
+      google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(error => reject(new Error(error.message || String(error))))
+        .callApi(action, payload)
+    })
   }
-  if (!API_TOKEN) throw new Error('API token is not configured. Add VITE_API_TOKEN to your .env file.')
+
+  if (!API_URL || API_URL.includes('YOUR_DEPLOYMENT_ID')) {
+    throw new Error('Google Apps Script API URL is not configured. Add it to the .env file for local development.')
+  }
+  if (!API_TOKEN) throw new Error('API token is not configured. Add VITE_API_TOKEN to your .env file for local development.')
   const response = await fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },

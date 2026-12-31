@@ -26,15 +26,13 @@ A simple React + Vite website with a Google Apps Script backend and Google Sheet
 4. In Apps Script, open **Project Settings → Script Properties**.
 5. Add a property:
    - Property: `ADMIN_TOKEN`
-   - Value: create a long random secret string and keep it private.
+   - Value: create a long random secret string and keep it private. This is only for local development.
 6. Save the project.
 7. Select `setup` in the function dropdown and click **Run**. Approve the requested permissions.
 8. Confirm the eight tabs have been created in the spreadsheet.
-9. Click **Deploy → New deployment → Web app**.
-10. For the initial simple setup, set **Execute as: Me** and choose an access setting that permits your website to call the web app. Do not share the spreadsheet itself publicly. Review the deployment access options available in your Google account; if your account cannot securely restrict API access to your admin workflow, do not use this starter publicly until authentication is strengthened.
-11. Deploy and copy the Web App URL ending in `/exec`.
+9. Follow the restricted deployment steps below when publishing. Do not deploy this app for public access.
 
-**Important security note:** The included shared API token is exposed to the browser and is for local/private testing only. Anyone who can inspect the website can retrieve it. Do not deploy this token-based setup for real business use or expose the web app publicly with business data. Before production, add a proper server-side authentication/session layer (for example, a small backend service) and keep the secret only on that server.
+**Important security note:** The shared API token is used only for local development. Do not publish it in a frontend or commit `.env`; browser-visible tokens can be copied and used to access your spreadsheet.
 
 ## Part B – Set up the website in VS Code
 
@@ -69,17 +67,25 @@ A simple React + Vite website with a Google Apps Script backend and Google Sheet
 
 10. Open the local URL shown in the terminal, usually `http://localhost:5173`.
 
-## Publish with GitHub Pages
+## Publish a Google-account-restricted website
 
-The repository includes a GitHub Actions workflow that builds and deploys the site to GitHub Pages when changes are pushed to `main`.
+The source code stays on GitHub. The live website runs as a Google Apps Script web app and uses `google.script.run` to call the spreadsheet backend without putting the API token in the published page.
 
-1. In the GitHub repository, open **Settings → Secrets and variables → Actions**.
-2. Under **Variables**, add `VITE_API_URL` with the deployed Apps Script Web App URL ending in `/exec`.
-3. Under **Secrets**, add `VITE_API_TOKEN` with the same value as the Apps Script `ADMIN_TOKEN`.
-4. Open **Settings → Pages** and select **GitHub Actions** as the build and deployment source if it is not already selected.
-5. In **Actions**, select **Deploy to GitHub Pages** and choose **Run workflow**. The workflow also runs on future pushes to `main`. If configuration is missing, it safely skips deployment and shows a notice instead of publishing a broken site. The published URL appears in the deployment job.
+1. Follow Part A to create the Apps Script project attached to your spreadsheet and run `setup`.
+2. From the project root, build the Apps Script page:
 
-**Public access warning:** GitHub Actions secrets protect values while the workflow runs, but Vite embeds `VITE_*` values into the site files. Anyone who can access the published site can retrieve this API token and use it to access or change the connected spreadsheet. Use this setup only if you accept that exposure; do not connect sensitive business data.
+   ```bash
+   npm run build:apps-script
+   ```
+
+   In Windows PowerShell, use `npm.cmd run build:apps-script`.
+
+3. In the Apps Script editor, replace `Code.gs` with `apps-script/Code.gs`, and create an HTML file named `Index` containing the generated `apps-script/Index.html`.
+4. Choose **Deploy → New deployment → Web app**.
+5. Set **Execute as** to **User accessing the web app** and **Who has access** to **Only myself**. This ensures visitors who are not signed in as your Google account cannot use the app. If other people need access, grant them spreadsheet access and select an access option limited to your organization or approved Google accounts.
+6. Deploy, authorize the requested spreadsheet access, and open the web app URL ending in `/exec`.
+
+When updating the app later, rerun the build, update both Apps Script files, and create a new version of the deployment. Never add `.env` or the API token to GitHub.
 
 ## Part C – Test in this order
 
@@ -96,5 +102,5 @@ The repository includes a GitHub Actions workflow that builds and deploys the si
 - It does not yet implement edit/delete transaction workflows, date-range filters, or full admin login UI.
 - Raw inventory currently shows received quantities; it does not deduct material consumed in processing. Processing-stage inventory reconciliation needs an agreed transfer workflow before being enabled.
 - The processing entries are recorded as stage logs and do not automatically transfer stock between stages.
-- The Apps Script `getAllData` endpoint requires a valid token. The current frontend needs the token addition described above.
-- Do not use real business data until authentication, stock reconciliation and deployment access have been tested.
+- The local HTTP API requires `ADMIN_TOKEN`; the published interface calls Apps Script directly and relies on its Google-account access restriction.
+- Test the deployment and stock reconciliation before entering real business data.
